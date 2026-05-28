@@ -1,5 +1,7 @@
 # Agent Pre-Action Check（行动前阻断门）
 
+[English](#) | [中文](README.zh.md)
+
 > **Make your AI agent research before acting, compare before deciding, and pause before executing.**
 
 A structured decision framework that adds a **mandatory pre-action gate** to AI agents. Drop it into any agent's skill/instruction files, and it will enforce a 4-step pipeline before every new task.
@@ -68,17 +70,42 @@ The `SKILL.md` file contains **real failure cases with exact corrections**, so t
 
 ## 📦 Installation
 
-Drop the `SKILL.md` into your agent's skill/instruction directory:
+### One-Click Install
+
+```bash
+# Hermes Agent
+mkdir -p ~/.hermes/skills/pre-action-check && \
+curl -fsSL https://raw.githubusercontent.com/jianchao0908-beep/agent-pre-action-check/main/SKILL.md \
+  -o ~/.hermes/skills/pre-action-check/SKILL.md
+
+# Claude Code (append to CLAUDE.md)
+curl -fsSL https://raw.githubusercontent.com/jianchao0908-beep/agent-pre-action-check/main/SKILL.md \
+  >> CLAUDE.md
+
+# Codex CLI (append to AGENTS.md)
+curl -fsSL https://raw.githubusercontent.com/jianchao0908-beep/agent-pre-action-check/main/SKILL.md \
+  >> AGENTS.md
+
+# Cursor (append to .cursorrules)
+curl -fsSL https://raw.githubusercontent.com/jianchao0908-beep/agent-pre-action-check/main/SKILL.md \
+  >> .cursorrules
+
+# Generic — any agent that reads markdown instructions
+mkdir -p ~/.agent-skills/ && \
+curl -fsSL https://raw.githubusercontent.com/jianchao0908-beep/agent-pre-action-check/main/SKILL.md \
+  -o ~/.agent-skills/pre-action-check.md
+```
+
+### Manual
+
+Drop `SKILL.md` into your agent's skill/instruction directory. It uses standard markdown — no dependencies, no special format requirements.
 
 | Agent | Path |
 |-------|------|
-| **Hermes Agent** | `~/.hermes/skills/` |
-| **Claude Code** | Reference in `CLAUDE.md` or project instructions |
-| **Codex CLI** | Reference in `AGENTS.md` |
-| **Cursor** | Reference in `.cursorrules` |
-| **Other agents** | Any agent that reads markdown instruction files |
-
-The skill uses standard markdown format. If your agent doesn't have a native skill system, include the content in your system prompt or project instructions.
+| **Hermes Agent** | `~/.hermes/skills/pre-action-check/` |
+| **Claude Code** | `CLAUDE.md` |
+| **Codex CLI** | `AGENTS.md` |
+| **Cursor** | `.cursorrules` |
 
 ---
 
