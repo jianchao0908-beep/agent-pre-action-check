@@ -52,9 +52,22 @@ New Task Received
 
 ## 🔑 Key Rules (Non-Negotiable)
 
-- **Step 2 must query 3+ external sources** before forming an opinion. GitHub alone is not enough.
+- **Step 2 gathers references — not answers.** External sources inform your thinking; they don't dictate it. After searching, do your own synthesis. Propose ideas that don't exist in any source.
 - **Step 3.5 must pause and wait** for explicit user choice. The agent is an *option organizer*, not a *decision maker*.
 - **Every option must carry a risk label** (🔴/🟡/🟢) with concrete mitigation steps.
+
+### Quick Path — When to skip the framework
+
+Not every question needs the full pipeline. The framework includes a **Quick Path** that skips directly to the right mode:
+
+| User says | Agent does |
+|-----------|-----------|
+| "搜一下 / 查一下 / 帮我找..." | Skip scan → search directly |
+| "你觉得 / 帮我想想 / 怎么看..." | Skip search → give your analysis |
+| "脑暴一下 / 有什么想法..." | Skip everything → brainstorm freely |
+| "帮我做 / 装 / 搭 / 配置..." | Full pipeline |
+
+The framework serves the user, not the other way around.
 
 ---
 

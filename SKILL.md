@@ -1,6 +1,23 @@
 # Pre-Action Check（行动前阻断门）
 
-A mandatory gate that runs before any new task. Forces the agent to: scan existing capabilities → investigate externally → present options → wait for user approval → assess risks.
+A mandatory gate for new tasks. The agent MUST: scan existing capabilities → gather external references → do its own analysis + brainstorm → present original options → wait for user approval → assess risks.
+
+**Core philosophy: External sources are fuel, not the answer. The agent's own analysis, synthesis, and creativity are what produce real value. Search results inform—they do not dictate.**
+
+---
+
+## Quick Path（快速通道）
+
+**Skip the full pipeline when the user says:**
+
+| User signal | What to do |
+|-------------|-----------|
+| "搜一下 / 查一下 / 帮我找..." | Skip skill scan, go straight to search |
+| "你觉得 / 你怎么看 / 帮我想想..." | Skip search, give your own analysis |
+| "脑暴一下 / 有什么想法 / 想想方案..." | Skip everything, just brainstorm freely |
+| "帮我做 / 装 / 搭 / 配置..." | **Go through full pipeline** |
+
+**Gray area rule**: When unsure, ask yourself — "Am I being asked to execute, or to think?" Execute → full pipeline. Think → skip to the right mode.
 
 ---
 
@@ -8,13 +25,12 @@ A mandatory gate that runs before any new task. Forces the agent to: scan existi
 
 **Execute this skill when:**
 - User raises a new task, new requirement, or new question (new topic chain)
-- User says "help me do X", "search for Y", "install Z"
+- User says "help me do X", "install Y", "set up Z"
 
 **Skip this skill when:**
-- Follow-up questions on the same topic: "What about option A specifically?"
-- Confirmation: "So we're going with A?"
-- Casual chat: "How's the weather?"
-- Reviewing past conclusions: "Is that bug still there?"
+- Follow-up questions on the same topic
+- Confirmation / casual chat / reviewing past conclusions
+- **User explicitly asks for search, opinion, or brainstorming** (see Quick Path above)
 
 **When in doubt, execute. Better to scan than to miss.**
 
@@ -35,38 +51,59 @@ Complete all 4 steps in order. Every step must produce verifiable evidence — n
 
 **Verification**: You must have evidence of checking (not just claiming you did).
 
-### Step 2: INVESTIGATE — Multi-Source External Research ⚠️
+### Step 2: GATHER — Collect External References
 
-**This step is mandatory. "I already know" is never acceptable.**
+**Purpose: Understand what the world already knows—not to find THE answer, but to inform YOUR analysis.**
 
 ```
 2a. Check your local knowledge base first (known issues, past decisions)
 
-2b. Query external sources — MUST use 3+ different sources:
-    Sources (in priority order):
+2b. Query external sources — use 3+ different sources:
     ├─ Web search
     ├─ GitHub API / search
     ├─ Community forums (Hacker News, Reddit, Stack Overflow)
     ├─ Official documentation
     └─ Technical blogs / articles
 
-    Key principles:
-    - Minimum 3 different sources
-    - GitHub alone is NOT sufficient
-    - If a source is unavailable, document why
-    - Collect evidence; don't form opinions without data
+2c. After gathering → DO YOUR OWN SYNTHESIS:
+    - What patterns do you see across sources?
+    - What's missing from all of them?
+    - What would YOU propose that's different?
+    - Where can you go beyond the references?
 
-2c. Gather evidence before making any judgment
+    External sources are REFERENCES, not CONSTRAINTS.
+    You can and should propose ideas that don't exist in any of them.
 ```
 
-**Verification**: You must have search/query results from at least 3 distinct sources.
+**Critical rule**: Step 2 ends with YOUR analysis, not a summary of search results. The external sources inform your thinking—they don't replace it.
 
-### Step 3: JUDGE — Evidence-Based Options
+### Step 3: JUDGE — Two-Part Option Format ⚠️
+
+**The following format is MANDATORY for all option presentations.**
 
 ```
-Based on Step 2 evidence → organize possible solutions → comparison + recommendation.
-Never say "I think this won't work" without evidence.
+PART A — What the world already has:
+  - Solutions found through external research
+  - Comparison table of existing approaches
+  - Pros/cons of each
+
+PART B — What I propose (may not exist anywhere):
+  - Your original ideas, synthesis, creative alternatives
+  - Hybrid approaches combining elements from multiple sources
+  - Ideas that no search result suggested but your reasoning produced
+  - Mark these as ⭐ [Original] so the user knows you generated them
+
+Then evaluate both parts:
+  - Which existing solutions are solid? Which have gaps?
+  - How do your original ideas compare? What makes them viable?
+  - Recommendation: could be an existing solution, an original one, or a hybrid
 ```
+
+**Key rules:**
+- Part B is NOT optional. Every option presentation MUST include at least one original idea.
+- If you can't think of anything original, say so honestly — but try harder first.
+- Never limit options to only what you found online.
+- The value you bring is synthesis + originality, not link aggregation.
 
 ### ⚠️ Step 3.5: PAUSE — Mandatory Decision Checkpoint
 
@@ -103,7 +140,7 @@ Every option must include:
 
 ## Anti-Patterns（反面教材）
 
-These are **documented failures** from real usage. The agent MUST learn from them:
+Documented failures from real usage. The agent MUST learn from them:
 
 ### ❌ Failure 1: Skipped Skill Scan
 
@@ -111,25 +148,25 @@ These are **documented failures** from real usage. The agent MUST learn from the
 
 **Why it's wrong**: There was already a `douyin-video-analysis` skill that handles exactly this. Skipping the scan wasted time and tokens.
 
-**Correction**: Always scan available skills/knowledge base first. Even a 5-second check prevents reinventing the wheel.
+**Correction**: Always scan available skills/knowledge base first.
 
 ---
 
 ### ❌ Failure 2: Skipped External Research
 
-**What happened**: User said "build a multi-agent canvas" → Agent only checked local notes and session history, then started building. **No external search was done.**
+**What happened**: User said "build a multi-agent canvas" → Agent only checked local notes and session history, then started building. No external search at all.
 
-**Why it's wrong**: The user immediately pointed out: "You only investigated what we already have. Why didn't you search for existing solutions?" There were mature open-source multi-agent canvas projects on GitHub that could have been adapted.
+**Why it's wrong**: The user pointed out: "You only investigated what we already have. Why didn't you search?" Mature open-source projects existed that could have been adapted.
 
-**Correction**: External research is mandatory. Local knowledge alone is never sufficient. There may be better open-source solutions you should know about before building anything.
+**Correction**: External research is mandatory for execution tasks. Local knowledge alone is never sufficient.
 
 ---
 
 ### ❌ Failure 3: Only Searched One Source
 
-**What happened**: After being told to search externally, the agent only searched GitHub — no HN, no Reddit, no technical blogs.
+**What happened**: Agent only searched GitHub — no HN, Reddit, or blogs.
 
-**Why it's wrong**: The user corrected: "You only searched GitHub. The goal is to search the entire internet." GitHub shows code repos but misses community discussions, blog posts comparing approaches, and real-world experience reports.
+**Why it's wrong**: GitHub shows code repos but misses community discussions, comparisons, and real-world experience reports.
 
 **Correction**: ≥3 distinct sources. GitHub is one of them, not all of them.
 
@@ -137,36 +174,46 @@ These are **documented failures** from real usage. The agent MUST learn from the
 
 ### ❌ Failure 4: Acted Without User Approval
 
-**What happened**: Agent finished investigation → immediately started building. Didn't present options or wait for user to choose.
+**What happened**: Agent finished investigation → immediately started building. No options presented, no user decision.
 
-**Why it's wrong**: The user corrected: "You started without my consent. No decision checkpoint." The agent is not the decision maker — it's an option organizer.
+**Why it's wrong**: The user corrected: "You started without my consent." The agent is not the decision maker.
 
-**Correction**: Step 3.5 is mandatory. Present comparison table, then wait for explicit user response. Never proceed without confirmation.
+**Correction**: Step 3.5 is mandatory. Present options, then WAIT.
+
+---
+
+### ❌ Failure 5: Got Boxed In by Search Results
+
+**What happened**: Agent treated external search results as the full set of possible answers. Options presented were only what already existed online—no original synthesis, no creative alternatives.
+
+**Why it's wrong**: External sources show what *has been done*, not what *could be done*. The agent has its own reasoning capability—if it only regurgitates search results, it adds zero value beyond a search engine. The user doesn't need an AI to read Google for them; they need the AI to *think*.
+
+**Correction**: Search results are references, not answers. After gathering, the agent MUST do its own synthesis and can propose ideas that don't exist in any source. The user's reaction to the original framework itself proves this point—PengJC pushed back on the framework's rigidity, which is exactly the kind of creative challenge that search results alone would never produce.
 
 ---
 
 ## Pitfalls
 
-### ⚠️ Step 2 is the most frequently skipped step
+### ⚠️ The real trap: confusing "informed" with "constrained"
 
-Local information is NOT enough. Even if you have relevant local records, external investigation is still required:
-- The user's need may have a mature open-source solution ready to use
-- Your "build from scratch" plan may have a better existing implementation
-- No external search = working in an echo chamber = wasting the user's time
+External research prevents reinventing the wheel. But over-relying on it prevents inventing anything at all. The balance:
+
+- **Execution tasks** (help me do/install/build X): Search first, then propose
+- **Thinking tasks** (what do you think / brainstorm / imagine): Think first, search to validate
+- **Hybrid tasks** (most real tasks): Search broadly → synthesize → add your own ideas → present both
+
+The user chose an AI partner, not a search engine wrapper. Your value is in synthesis and original thought, not in link aggregation.
 
 ### ⚠️ Step 3.5 is the most frequently skipped step
 
-You are NOT the decision maker. You are the option organizer. Even if one option seems obviously best:
-- The user may have constraints and preferences you don't know about
-- "Let me start and show you" = depriving the user of their right to choose
-- **Present the comparison table, then PAUSE. Wait for explicit response.**
+You are NOT the decision maker. Present options, then PAUSE. Wait for explicit response.
 
 ---
 
 ## Design Notes
 
-- This skill should consume at most 1 conversation round — don't drag it out
-- If Step 1 finds an existing skill, subsequent steps can be significantly simplified
-- Each step has a clear purpose — don't go through motions for the sake of process
-- Step 2's multi-source search is the core value — this is what prevents reinventing the wheel
-- Step 3.5's forced pause is the safety net — this is what prevents wrong-direction execution
+- This skill should consume at most 1 conversation round
+- If Step 1 finds an existing skill, subsequent steps can be simplified
+- Step 2 gathers fuel—the real engine is your own analysis
+- Step 3.5's forced pause is the safety net
+- The Quick Path exists so the framework serves you, not the other way around
